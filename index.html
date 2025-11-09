@@ -1,0 +1,129 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.1">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.6px '.AppleSystemUIFontMonospaced'; color: #000000; -webkit-text-stroke: #e0e8f0}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.6px '.AppleSystemUIFontMonospaced'; color: #000000; -webkit-text-stroke: #e0e8f0; min-height: 16.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!doctype html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html lang="en"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta charset="utf-8" /&gt;</span></p>
+<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width,initial-scale=1" /&gt;</span></p>
+<p class="p1"><span class="s1">&lt;title&gt;Embedded Leaflet Map&lt;/title&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>integrity="sha256-sA+g3bQ1KcXb1m7g2gk2s5ia6Gq9+fQ2k3vY8fY+GgE=" crossorigin=""/&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;style&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>html,body { height:100%; margin:0; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>#map { width:100%; height:100vh; } /* adjust height to your frame */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>/* Example custom divIcon styles */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.pin {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>display:flex; align-items:center; justify-content:center;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>width:36px; height:36px; border-radius:18px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>background: #0066ff; color:white; box-shadow:0 2px 6px rgba(0,0,0,.25);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>transform: translateY(-6px);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.details-card {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>position: absolute;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>left: 50%; transform: translateX(-50%);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>bottom: 20px; min-width: 300px; max-width: 90%;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>background:white; border-radius:12px; padding:12px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>box-shadow:0 8px 24px rgba(0,0,0,.15); display:none;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>.details-card.visible { display:block; }</span></p>
+<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;div id="map"&gt;&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;!-- floating details --&gt;</span></p>
+<p class="p1"><span class="s1">&lt;div id="card" class="details-card"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div id="card-content"&gt;&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;button id="closeCard"&gt;Close&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// dynamic import pattern (optional)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>import("https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js").then(Lmodule =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const L = Lmodule.default || Lmodule;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const map = L.map('map', {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>center: [37.7749, -122.4194],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>zoom: 5,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>minZoom: 2,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>attribution: '&amp;copy; OpenStreetMap contributors'</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}).addTo(map);</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// Example locations (replace with your project data)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const locations = [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>{ id: 'brooklyn', title: 'Brooklyn', lat: 40.6782, lng: -73.9442, desc: 'Project A' },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>{ id: 'sf', title: 'San Francisco', lat: 37.7749, lng: -122.4194, desc: 'Project B' },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>{ id: 'manhattan', title: 'Manhattan', lat: 40.7831, lng: -73.9712, desc: 'Project C' },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// function to create custom divIcon</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function createPinHtml(title) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>return `&lt;div class="pin" title="${title}"&gt;📍&lt;/div&gt;`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const markers = [];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>locations.forEach(loc =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const icon = L.divIcon({</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>html: createPinHtml(loc.title),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>className: '', // keep it empty to avoid default styles</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>iconSize: [36,36],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>iconAnchor: [18, 36],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>const marker = L.marker([loc.lat, loc.lng], { icon }).addTo(map);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>marker.on('click', () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// zoom to location and show bottom card</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>map.setView([loc.lat, loc.lng], 12, { animate: true });</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>showCard(loc);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>markers.push(marker);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// bottom details card</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const card = document.getElementById('card');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const cardContent = document.getElementById('card-content');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const closeCard = document.getElementById('closeCard');</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function showCard(loc) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>cardContent.innerHTML = `&lt;strong&gt;${loc.title}&lt;/strong&gt;&lt;p&gt;${loc.desc}&lt;/p&gt;`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>card.classList.add('visible');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>closeCard.onclick = () =&gt; card.classList.remove('visible');</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// Example: remove/add markers when filtering (simulate)</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>window.updateMarkers = function(filteredIds) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>markers.forEach((m, i) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const shouldShow = filteredIds.includes(locations[i].id);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (shouldShow) m.addTo(map); else map.removeLayer(m);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>};</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}).catch(err =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// fallback: load non-ESM script</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>console.error('Leaflet import failed', err);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
+<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
